@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -261,15 +262,11 @@ fun AcropinNotificationHost(
     modifier: Modifier = Modifier
 ) {
     val density = LocalDensity.current
-    val imeBottomDp = with(density) { WindowInsets.ime.getBottom(this).toDp() }
-    val navBottomDp = with(density) { WindowInsets.navigationBars.getBottom(this).toDp() }
-    val targetBottomPadding by animateDpAsState(
-        targetValue = maxOf(navBottomDp + bottomBaseClearance, imeBottomDp + 14.dp),
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioNoBouncy,
-            stiffness = Spring.StiffnessMediumLow
-        ),
-        label = "acropin_notification_bottom_offset"
+    val statusBarTopDp = with(density) { WindowInsets.statusBars.getTop(this).toDp() }
+    val targetTopPadding by animateDpAsState(
+        targetValue = statusBarTopDp + 10.dp,
+        animationSpec = tween(durationMillis = 180),
+        label = "acropin_notification_top_offset"
     )
 
     var visible by remember { mutableStateOf(false) }
@@ -289,22 +286,19 @@ fun AcropinNotificationHost(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = 16.dp, end = 16.dp, bottom = targetBottomPadding),
-        contentAlignment = Alignment.BottomCenter
+            .padding(start = 16.dp, end = 16.dp, top = targetTopPadding),
+        contentAlignment = Alignment.TopCenter
     ) {
         AnimatedVisibility(
             visible = visible && displayedPayload != null,
             enter = slideInVertically(
-                animationSpec = spring(dampingRatio = 0.78f, stiffness = Spring.StiffnessMediumLow),
-                initialOffsetY = { it + 48 }
-            ) + fadeIn(tween(180)) + scaleIn(
-                initialScale = 0.94f,
-                animationSpec = spring(dampingRatio = 0.80f, stiffness = Spring.StiffnessMediumLow)
-            ),
+                animationSpec = tween(durationMillis = 220),
+                initialOffsetY = { -(it + 24) }
+            ) + fadeIn(tween(180)),
             exit = slideOutVertically(
-                animationSpec = tween(190),
-                targetOffsetY = { it + 36 }
-            ) + fadeOut(tween(160)) + scaleOut(targetScale = 0.96f, animationSpec = tween(160))
+                animationSpec = tween(durationMillis = 180),
+                targetOffsetY = { -(it + 24) }
+            ) + fadeOut(tween(150))
         ) {
             displayedPayload?.let { payload ->
                 key(payloadSequence) {

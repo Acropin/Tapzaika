@@ -389,8 +389,8 @@ fun AcropinOwnerApp(
             AcropinNotificationHost(
                 message = toastMessage,
                 onDismiss = { viewModel.dismissToast() },
-                bottomBaseClearance = if (easySetupVisible || useNavigationRail) 16.dp else 86.dp,
-                modifier = Modifier.align(Alignment.BottomCenter)
+                bottomBaseClearance = 0.dp,
+                modifier = Modifier.align(Alignment.TopCenter)
             )
         }
 
