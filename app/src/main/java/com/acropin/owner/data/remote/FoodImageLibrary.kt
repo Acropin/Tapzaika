@@ -57,7 +57,7 @@ internal object FoodImageLibrary {
     private const val MAX_PHOTOS_PER_CACHE_ENTRY = 40
     private const val PAGE_SIZE = 50
     private const val MAX_PAGES = 4
-    private const val CACHE_TTL_MILLIS = 120_000L
+    private const val CACHE_TTL_MILLIS = 1_800_000L
 
     private val origin = "https://food-img.acropin.com/".toHttpUrl()
     private val assetPath = Regex("/api/images/food-assets/[A-Za-z0-9_/-]+\\.(webp|png|jpe?g|avif)")
