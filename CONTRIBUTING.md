@@ -33,4 +33,4 @@ app/src/main/java/com/acropin/owner/
 1. Replace `REPLACE_WITH_RELEASE_SHA256_FINGERPRINT` in `app/src/main/assets/assetlinks.json` and `app/src/main/res/values/strings.xml` (`asset_statements`) with your Play App Signing / release SHA-256 fingerprint.
 2. Supply `ACROPIN_BASE_URL`, `GOOGLE_WEB_CLIENT_ID` (and `STAGING_GOOGLE_WEB_CLIENT_ID` for `stagingDebug`), plus signing env vars (`KEYSTORE_PATH`, `STORE_PASSWORD`, `KEY_PASSWORD`).
 3. Verify `app/proguard-rules.pro` against `./gradlew :app:bundleRelease` before uploading to Google Play Console.
-4. Keep backend domains (`menu.acropin.com`, `owner.acropin.com`, `food-img.acropin.com`) and `com.acropin.owner` aligned with your deployed server & OAuth config when migrating.
+4. Keep backend domains (`tapzaikamenu.acropin.com`, `owner.acropin.com`, `food-img.acropin.com`) and `com.acropin.owner` aligned with your deployed server & OAuth config when migrating.

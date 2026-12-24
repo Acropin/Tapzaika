@@ -142,7 +142,7 @@ class AcropinRepository(
         var loadedSettings = store.loadSettings(_settings.value)
         var loadedSession = store.loadSession(_session.value)
         if (loadedSettings.serverBaseUrl.trimEnd('/') == "https://acropin.com" &&
-            BuildConfig.ACROPIN_BASE_URL == "https://menu.acropin.com") {
+            BuildConfig.ACROPIN_BASE_URL == "https://tapzaikamenu.acropin.com") {
             loadedSettings = loadedSettings.copy(serverBaseUrl = BuildConfig.ACROPIN_BASE_URL)
             store.saveSettings(loadedSettings)
         }

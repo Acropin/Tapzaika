@@ -24,7 +24,7 @@ KEYSTORE_PATH=/path/to/upload.jks \
 STORE_PASSWORD=... \
 KEY_PASSWORD=... \
 GOOGLE_WEB_CLIENT_ID=... \
-ACROPIN_BASE_URL=https://menu.acropin.com \
+ACROPIN_BASE_URL=https://tapzaikamenu.acropin.com \
 ./gradlew :app:bundleRelease
 ```
 

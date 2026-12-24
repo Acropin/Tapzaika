@@ -8,7 +8,7 @@ import org.junit.Test
 import java.io.IOException
 
 class LiveTableTest {
-    private val origin = "https://menu.acropin.com"
+    private val origin = "https://tapzaikamenu.acropin.com"
     private val table = OwnerTable("tbl_a", "A", "abc123", "/browse/venue#t=abc123")
 
     @Test fun tableMustMatchRestaurantAndToken() {

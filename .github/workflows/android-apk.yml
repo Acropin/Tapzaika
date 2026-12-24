@@ -24,7 +24,7 @@ jobs:
   android:
     runs-on: ubuntu-latest
     env:
-      ACROPIN_BASE_URL: ${{ vars.ACROPIN_BASE_URL || 'https://menu.acropin.com' }}
+      ACROPIN_BASE_URL: ${{ vars.ACROPIN_BASE_URL || 'https://tapzaikamenu.acropin.com' }}
       GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
     defaults:
       run:

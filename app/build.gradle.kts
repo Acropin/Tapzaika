@@ -33,7 +33,7 @@ android {
       .get()
     val acropinBaseUrl = providers.gradleProperty("acropinBaseUrl")
       .orElse(providers.environmentVariable("ACROPIN_BASE_URL"))
-      .orElse("https://menu.acropin.com")
+      .orElse("https://tapzaikamenu.acropin.com")
       .get()
     require(acropinBaseUrl.matches(Regex("https://[a-zA-Z0-9.-]+(:[0-9]+)?/?"))) { "Use an HTTPS Restro origin" }
     buildConfigField("String", "BUILD_TIME", "\"$buildTimeStamp\"")

@@ -25,7 +25,7 @@ Token-efficient repo map for AI coding agents.
 - Printed table QRs are **static**; Pay Later approval QRs rotate every **10s** (`PayLater.STEP = 10_000L`).
 - Online payment status fails closed unless server confirms verification + capability.
 - Do not hardcode real OAuth client IDs, signing keys, or release SHA-256 fingerprints.
-- Backend domains (`menu.acropin.com`, `owner.acropin.com`, `food-img.acropin.com`) and `com.acropin.owner` remain intentionally intact until backend migration is requested.
+- Backend domains (`tapzaikamenu.acropin.com`, `owner.acropin.com`, `food-img.acropin.com`) and `com.acropin.owner` remain intentionally intact until backend migration is requested.
 
 ## Commands
 - Test: `./gradlew :app:testDebugUnitTest`
