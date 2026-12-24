@@ -595,6 +595,9 @@ class AcropinOwnerViewModel(
                     .onSuccess { savedCount++ }
                     .onFailure { if (failureMessage == null) failureMessage = "${item.name}: ${it.message ?: "Could not save dish."}" }
             }
+            if (savedCount > 0) {
+                repository.refreshLiveMenu()
+            }
             _toastMessage.value = listOfNotNull("Added $savedCount of ${items.size} dishes.", failureMessage).joinToString(" ")
         }
     }
@@ -694,6 +697,10 @@ class AcropinOwnerViewModel(
                 repository.saveMenuItem(item)
                     .onSuccess { savedCount++ }
                     .onFailure { if (failureMessage == null) failureMessage = "${item.name}: ${it.message ?: "Could not save dish."}" }
+            }
+
+            if (savedCount > 0) {
+                repository.refreshLiveMenu()
             }
 
             if (missingImageDishNames.isNotEmpty()) {

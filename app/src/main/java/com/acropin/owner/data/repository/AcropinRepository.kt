@@ -1616,10 +1616,24 @@ class AcropinRepository(
                 val categories = loadedMenuCategories?.takeIf { loadedMenuAccess == access }
                     ?: api.getMenu(access.token, access.slug).menuFor(access).also { applyLiveMenu(access, it) }.categories
                 val requestedCategory = item.category.trim()
+                val normalizedRequested = requestedCategory.lowercase(Locale.US).replace(Regex("[^a-z0-9]+"), " ").trim()
                 val categoryId = categories.firstOrNull {
-                    it.name.equals(requestedCategory, ignoreCase = true) || it.id.equals(requestedCategory, ignoreCase = true)
+                    val normName = it.name.lowercase(Locale.US).replace(Regex("[^a-z0-9]+"), " ").trim()
+                    it.name.equals(requestedCategory, ignoreCase = true) ||
+                        it.id.equals(requestedCategory, ignoreCase = true) ||
+                        (normalizedRequested.isNotEmpty() && (
+                            normName == normalizedRequested ||
+                                normName.removeSuffix("s") == normalizedRequested.removeSuffix("s")
+                            ))
                 }?.id
-                    ?: throw IOException("The live menu has no category named '${item.category}'. Select an existing category.")
+                    ?: throw IOException(
+                        if (categories.isEmpty()) {
+                            "The live QR menu has no categories configured yet. Create a category on the backend first."
+                        } else {
+                            val available = categories.joinToString(", ") { it.name }
+                            "No live category matches '${item.category}'. Available: $available."
+                        }
+                    )
                 val update = OwnerCatalogDishUpdate(
                     item.name, categoryId, item.price, item.description,
                     item.imageUrl.ifBlank { "/pwa-192x192.png" }, item.isVeg, item.isAvailable, item.prepTimeMinutes
