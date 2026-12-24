@@ -32,3 +32,7 @@ ACROPIN_BASE_URL=https://tapzaikamenu.acropin.com \
 
 - [CONTRIBUTING.md](CONTRIBUTING.md) — architecture, coding rules, testing, and release checklist
 - [AGENTS.md](AGENTS.md) — compact reference map for AI coding agents
+
+## License
+
+Proprietary and confidential — **All Rights Reserved**. Not open source and not for public use. See [LICENSE](LICENSE).
