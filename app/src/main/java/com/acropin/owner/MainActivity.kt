@@ -306,7 +306,7 @@ fun AcropinOwnerApp(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(if (!splashDismissed) AcropinSplashDarkBase else MaterialTheme.colorScheme.background)
+            .background(if (!splashDismissed) AcropinSplashCreamTop else MaterialTheme.colorScheme.background)
     ) {
         if (mountMainContent) {
             Scaffold(
