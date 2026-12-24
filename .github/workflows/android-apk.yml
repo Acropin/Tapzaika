@@ -1,4 +1,4 @@
-name: Android APK
+name: Tapzaika Android CI
 on:
   pull_request:
     paths:
@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       signed:
-        description: Build a signed pilot APK
+        description: Build signed release APK and Google Play AAB
         type: boolean
         default: false
 
@@ -21,7 +21,7 @@ permissions:
   contents: read
 
 jobs:
-  apk:
+  android:
     runs-on: ubuntu-latest
     env:
       ACROPIN_BASE_URL: ${{ vars.ACROPIN_BASE_URL || 'https://menu.acropin.com' }}
@@ -42,7 +42,7 @@ jobs:
       - name: Build and test debug APK
         if: ${{ !inputs.signed }}
         run: bash ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleDebug :app:lintDebug
-      - name: Build signed pilot APK
+      - name: Build signed release APK and Play AAB
         if: ${{ inputs.signed }}
         env:
           SIGNING_KEY_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
@@ -50,23 +50,25 @@ jobs:
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           [[ -n "$SIGNING_KEY_B64" && -n "$STORE_PASSWORD" && -n "$KEY_PASSWORD" ]]
-          export KEYSTORE_PATH="$RUNNER_TEMP/pilot-keystore.jks"
+          export KEYSTORE_PATH="$RUNNER_TEMP/upload-keystore.jks"
           trap 'rm -f "$KEYSTORE_PATH"' EXIT
           umask 077
           printf '%s' "$SIGNING_KEY_B64" | base64 --decode > "$KEYSTORE_PATH"
-          bash ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleRelease
+          bash ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleRelease :app:bundleRelease
           signer="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -1)"
           "$signer" verify --print-certs app/build/outputs/apk/release/app-release.apk
-          cd app/build/outputs/apk/release
-          sha256sum app-release.apk > app-release.apk.sha256
-      - name: Upload APK and Gradle test reports
+          (cd app/build/outputs/apk/release && sha256sum app-release.apk > app-release.apk.sha256)
+          (cd app/build/outputs/bundle/release && sha256sum app-release.aab > app-release.aab.sha256)
+      - name: Upload build artifacts and test reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: restro-owner-build-reports-${{ github.sha }}
+          name: tapzaika-android-${{ github.sha }}
           path: |
             app/build/outputs/apk/**/app-*.apk
             app/build/outputs/apk/release/app-release.apk.sha256
+            app/build/outputs/bundle/release/app-release.aab
+            app/build/outputs/bundle/release/app-release.aab.sha256
             app/build/reports/tests/testDebugUnitTest/**
             app/build/test-results/testDebugUnitTest/**
             app/build/reports/lint-results-debug.html

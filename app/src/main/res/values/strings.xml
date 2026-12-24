@@ -6,7 +6,7 @@
           \"target\": {\n
             \"namespace\": \"android_app\",\n
             \"package_name\": \"com.acropin.owner\",\n
-            \"sha256_cert_fingerprints\": [\"1D:2F:EB:52:C3:70:BB:2F:88:53:28:71:DA:5C:4D:61:C6:7D:1B:18:B5:4B:BA:BE:1B:16:54:E6:78:6A:88:06\"]\n
+            \"sha256_cert_fingerprints\": [\"REPLACE_WITH_RELEASE_SHA256_FINGERPRINT\"]\n
           }\n
         }]
     </string>

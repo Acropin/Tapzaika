@@ -8,7 +8,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
  * Security-first contracts for cross-repository integrations between:
  * - Acropin/restro_apk (this Android Owner app)
  * - Acropin/Food_image_library (https://food-img.acropin.com)
- * - Acropin/restro-pwa (https://restro-pwa-staging.acropin-qrmenu.workers.dev)
+ * - restro-pwa backend (configured via ACROPIN_BASE_URL)
  *
  * No long-lived tokens, API secrets, or Razorpay secrets are ever stored in Android or placed in URLs.
  */

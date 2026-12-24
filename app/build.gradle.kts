@@ -86,7 +86,7 @@ android {
       applicationIdSuffix = ".staging"
       val stagingClientId = providers.gradleProperty("stagingGoogleWebClientId")
         .orElse(providers.environmentVariable("STAGING_GOOGLE_WEB_CLIENT_ID"))
-        .orElse("760723807404-mj5ajoeg57hk9abat5d1r0nig6e2836d.apps.googleusercontent.com")
+        .orElse("")
         .get().trim()
       buildConfigField("String", "ACROPIN_BASE_URL", "\"https://restro-pwa-staging.acropin-qrmenu.workers.dev\"")
       buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$stagingClientId\"")
