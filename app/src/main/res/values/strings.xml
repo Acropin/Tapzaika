@@ -1,0 +1,198 @@
+<resources>
+    <string name="app_name" translatable="false">Tapzaika</string>
+    <string name="asset_statements" translatable="false">
+        [{\n
+          \"relation\": [\"delegate_permission/common.handle_all_urls\"],\n
+          \"target\": {\n
+            \"namespace\": \"android_app\",\n
+            \"package_name\": \"com.acropin.owner\",\n
+            \"sha256_cert_fingerprints\": [\"1D:2F:EB:52:C3:70:BB:2F:88:53:28:71:DA:5C:4D:61:C6:7D:1B:18:B5:4B:BA:BE:1B:16:54:E6:78:6A:88:06\"]\n
+          }\n
+        }]
+    </string>
+
+    <!-- Customer Menu Theme Selection -->
+    <string name="settings_customer_menu_theme_eyebrow">CUSTOMER STOREFRONT</string>
+    <string name="settings_customer_menu_theme_title">Customer menu theme</string>
+    <string name="settings_customer_menu_theme_subtitle">Choose how your live QR menus look to diners</string>
+    <string name="settings_customer_menu_theme_action">Choose customer menu theme</string>
+    <string name="settings_customer_menu_theme_action_hint">Browse 8 presets &amp; publish live</string>
+
+    <string name="customer_menu_theme_back_cd">Back to Settings</string>
+    <string name="customer_menu_theme_refresh_cd">Reload customer menu themes</string>
+    <string name="customer_menu_theme_screen_subtitle">Choose one of 8 presets for all live QR codes</string>
+    <string name="customer_menu_theme_current_badge">Current</string>
+    <string name="customer_menu_theme_selected_badge">Selected</string>
+    <string name="customer_menu_theme_save">Save</string>
+    <string name="customer_menu_theme_saving">Saving…</string>
+    <string name="customer_menu_theme_open_live_menu">Open live menu</string>
+    <string name="customer_menu_theme_updated">Theme updated. It is now live on all your QR codes.</string>
+    <string name="customer_menu_theme_unsaved_hint">Unsaved selection ready to publish</string>
+    <string name="customer_menu_theme_preview_placeholder">Preview unavailable</string>
+    <string name="customer_menu_theme_retry">Retry</string>
+
+    <string name="customer_menu_theme_discard_title">Discard unsaved theme?</string>
+    <string name="customer_menu_theme_discard_body">You selected a new customer menu theme that has not been saved yet.</string>
+    <string name="customer_menu_theme_discard_confirm">Discard</string>
+    <string name="customer_menu_theme_keep_editing">Keep editing</string>
+
+    <string name="customer_menu_theme_err_network">No internet connection. Check your connection and try again.</string>
+    <string name="customer_menu_theme_err_unauthorized">Your owner session expired. Sign in again in Settings to save theme changes.</string>
+    <string name="customer_menu_theme_err_forbidden">You do not have permission to change the customer menu theme for this restaurant.</string>
+    <string name="customer_menu_theme_err_unknown_preset">That theme preset is not recognized by the server. Reload presets and try again.</string>
+    <string name="customer_menu_theme_err_rate_limited">Too many theme updates right now. Please wait a moment and retry.</string>
+    <string name="customer_menu_theme_err_rate_limited_seconds">Too many theme updates right now. Wait %1$d seconds and retry.</string>
+    <string name="customer_menu_theme_err_generic">Could not update customer menu theme. Your live menu stays unchanged.</string>
+    <string name="customer_menu_theme_browser_unavailable">No browser app found to open the live menu.</string>
+    <string name="settings_build_version_footer">Version %1$s (%2$d) • Built %3$s</string>
+
+    <!-- Settings Redesign, Google Profile, Venue Profile & Language -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_subtitle">Account, venue, language &amp; theme</string>
+    <string name="settings_profile_avatar_cd">Owner profile avatar</string>
+    <string name="settings_profile_badge_google">GOOGLE ACCOUNT</string>
+    <string name="settings_profile_badge_owner">OWNER PROFILE</string>
+    <string name="settings_profile_badge_signed_out">SIGNED OUT</string>
+    <string name="settings_profile_manager_title">Venue Manager</string>
+    <string name="settings_profile_connect_title">Connect Google Account</string>
+    <string name="settings_profile_connect_hint">Link your Google account for owner sign-in &amp; profile sync</string>
+    <string name="settings_profile_signed_out_hint">Local menu and floor data remain cached on this device.</string>
+    <string name="settings_continue_with_google">Continue with Google</string>
+    <string name="settings_switch_google_account">Switch Google Account</string>
+    <string name="settings_sign_out">Sign out</string>
+    <string name="settings_sign_out_dialog_title">Sign out of Acropin?</string>
+    <string name="settings_sign_out_dialog_body">You can reconnect anytime with Google Sign-In. Saved venue settings stay on this device.</string>
+    <string name="settings_cancel">Cancel</string>
+    <string name="settings_close_cd">Close</string>
+
+    <string name="settings_venue_profile_eyebrow">RESTAURANT &amp; MENU</string>
+    <string name="settings_restaurant_identity_subtitle">Shown in Menu &amp; guest receipts</string>
+    <string name="settings_edit_profile_btn">Update Menu</string>
+    <string name="settings_edit_profile_sheet_title">Update Menu &amp; Restaurant</string>
+    <string name="settings_restaurant_name_label">Restaurant name</string>
+    <string name="settings_venue_type_label">Venue type</string>
+    <string name="settings_tagline_label">Tagline</string>
+    <string name="settings_show_tagline_label">Show tagline on customer menu</string>
+    <string name="settings_show_tagline_subtitle">Display your restaurant motto below the name</string>
+    <string name="settings_active_venue_label">Connected restaurant</string>
+    <string name="settings_business_slug_label">Business slug</string>
+    <string name="settings_display_currency_label">Menu &amp; billing currency</string>
+    <string name="settings_select_currency_cd">Select currency</string>
+    <string name="settings_logo_url_label">Restaurant image URL (optional https://)</string>
+    <string name="settings_pick_restaurant_photo_cd">Add or change restaurant image</string>
+    <string name="settings_save_profile_btn">Save Changes</string>
+
+    <string name="settings_language_eyebrow">PREFERENCES</string>
+    <string name="settings_language_title">App Language</string>
+    <string name="settings_language_subtitle">Display language</string>
+    <string name="settings_select_language_cd">Select language</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+
+    <!-- Easy Setup Google Sign-In -->
+    <string name="easy_setup_google_title">Google account *</string>
+    <string name="easy_setup_google_subtitle">Required to verify &amp; auto-fill your owner profile</string>
+    <string name="easy_setup_google_connected">Connected</string>
+    <string name="easy_setup_google_signing_in">Signing in…</string>
+    <string name="easy_setup_google_icon_cd">Google logo</string>
+
+    <!-- Offers & Discounts Settings -->
+    <string name="settings_offers_title">Offers &amp; Discounts</string>
+    <string name="settings_offers_subtitle_empty">Create promo codes synced to your live QR menu</string>
+    <string name="settings_offers_open_cd">Open Offers and Discounts settings</string>
+    <string name="offers_back_cd">Back to Settings</string>
+    <string name="offers_screen_subtitle">Changes go live on the guest menu after you tap Save</string>
+    <string name="offers_unsaved_subtitle">You have unsaved changes</string>
+    <string name="offers_new_btn">New Offer</string>
+    <string name="offers_save_btn">Save</string>
+    <string name="offers_saving">Saving…</string>
+    <string name="offers_retry">Retry</string>
+    <string name="offers_loading">Loading your latest offers from the server…</string>
+    <string name="offers_signed_out_title">Owner sign-in required</string>
+    <string name="offers_signed_out_body">Sign in as the restaurant owner in Settings to view and manage live offers on your QR menu.</string>
+    <string name="offers_load_failed_title">Showing cached offers (read-only)</string>
+    <string name="offers_load_failed_hint">Reconnect and tap Retry before making changes or saving.</string>
+    <string name="offers_empty_title">No offers created yet</string>
+    <string name="offers_empty_body">Add a percentage or flat-amount promo code for guests to enter at checkout.</string>
+    <string name="offers_phone_only_title">Saved on this phone (not published)</string>
+    <string name="offers_phone_only_body">These offers were saved before server sync. Add them to your draft and tap Save to publish, or discard them.</string>
+    <string name="offers_phone_only_badge">Not published</string>
+    <string name="offers_phone_only_add">Add to draft</string>
+    <string name="offers_phone_only_discard">Discard</string>
+    <string name="offers_unsaved_title">Leave without saving?</string>
+    <string name="offers_unsaved_body">You made changes to your offers that have not been saved to the guest menu yet.</string>
+    <string name="offers_discard_changes">Discard Changes</string>
+    <string name="offers_keep_editing">Keep Editing</string>
+    <string name="offers_audience_label">Who can use this?</string>
+    <string name="offers_audience_all">Everyone</string>
+    <string name="offers_audience_google">Only guests signed in with Google</string>
+    <string name="offers_description_label">Short description guests will see</string>
+    <string name="offers_description_placeholder">e.g. Valid on dine-in orders today</string>
+    <string name="offers_editor_draft_note">Updates your draft. Tap Save on Offers &amp; Discounts to publish.</string>
+    <string name="offers_editor_title_new">New Offer</string>
+    <string name="offers_editor_title_edit">Edit Offer</string>
+    <string name="offers_editor_active_label">Active on guest menu</string>
+    <string name="offers_editor_active_hint">Turn off to keep as an inactive draft</string>
+    <string name="offers_editor_name_label">Offer name (optional)</string>
+    <string name="offers_editor_name_placeholder">e.g. Weekend Treat</string>
+    <string name="offers_editor_code_label">Promo code</string>
+    <string name="offers_editor_code_placeholder">e.g. WELCOME10</string>
+    <string name="offers_editor_code_helper">2–24 characters: A–Z, 0–9, _ or -</string>
+    <string name="offers_editor_type_percent">% Percent off</string>
+    <string name="offers_editor_type_flat">%1$s Flat off</string>
+    <string name="offers_editor_value_percent_label">Discount % (1–90)</string>
+    <string name="offers_editor_value_flat_label">Discount amount (%1$s)</string>
+    <string name="offers_editor_min_bill_label">Minimum bill amount (%1$s, optional)</string>
+    <string name="offers_editor_min_bill_placeholder">0 for any order</string>
+    <string name="offers_editor_add_to_draft">Add to Draft</string>
+    <string name="offers_editor_update_draft">Update Draft</string>
+    <string name="offers_section_title">Promo Codes &amp; Deals (%1$d)</string>
+    <string name="offers_active_count">%1$d active</string>
+    <string name="offers_unnamed_offer">Draft offer</string>
+    <string name="offers_status_active">Active</string>
+    <string name="offers_status_paused">Paused</string>
+    <string name="offers_min_order_status">Min. bill %1$s%2$s · %3$s</string>
+    <string name="offers_no_min_status">No minimum bill · %1$s</string>
+    <string name="settings_offers_summary_active">%1$d active promo code(s)</string>
+    <string name="settings_offers_summary_unpublished">%1$d unpublished on phone</string>
+    <string name="settings_loyalty_summary_value">%1$d welcome points for new members</string>
+    <string name="settings_review_link_summary_set">Link added for the guest Review tab</string>
+    <string name="settings_review_link_summary_empty">Optional · Add your Google review link</string>
+
+    <!-- Loyalty Settings -->
+    <string name="settings_loyalty_title">Loyalty</string>
+    <string name="settings_loyalty_subtitle">Welcome points for new members</string>
+    <string name="settings_loyalty_points_label">Welcome points for new members</string>
+    <string name="settings_loyalty_points_hint">Enter a whole number from 0 to 5000</string>
+    <string name="settings_loyalty_open_cd">Open Loyalty settings</string>
+
+    <!-- Business Profile: Google Review Link -->
+    <string name="settings_review_link_title">Business Profile</string>
+    <string name="settings_review_link_subtitle">Google review link for the guest Review tab</string>
+    <string name="settings_review_link_field_label">Your Google review link</string>
+    <string name="settings_review_link_field_hint">Optional · Must start with https://</string>
+    <string name="settings_review_link_placeholder">https://g.page/r/your-restaurant/review</string>
+    <string name="settings_review_link_open_cd">Open Business Profile review link</string>
+    <string name="settings_sync_load_first">Load the latest settings from the server before saving.</string>
+
+    <!-- Restaurant Plan & Upgrades -->
+    <string name="restaurant_plan_row_eyebrow">Restaurant plan</string>
+    <string name="restaurant_plan_upgrade_question">Want to upgrade your restaurant’s QR menu?</string>
+    <string name="restaurant_plan_view_plans">View plans</string>
+    <string name="restaurant_plan_keep_free">Keep using Free</string>
+    <string name="restaurant_plan_free_label">Free plan</string>
+    <string name="restaurant_plan_manage_plan">Manage plan</string>
+    <string name="restaurant_plan_billing_unavailable">Billing unavailable</string>
+    <string name="restaurant_plan_retry">Retry</string>
+    <string name="restaurant_plan_dialog_title">Restaurant plan</string>
+    <string name="restaurant_plan_prepaid_note">Monthly plans are prepaid and renew manually.</string>
+    <string name="restaurant_plan_verify_payment">Verify payment</string>
+
+    <!-- Busy / Retry / Reconnect Status -->
+    <string name="busy_overload">Many restaurants are ordering at once. Wait a few seconds, we\u2019re retrying for you.</string>
+    <string name="busy_rate">Too many requests in a row. Wait a moment and try again.</string>
+    <string name="busy_exhausted">Still busy. Your queue is safe, try again in a minute.</string>
+    <string name="busy_retrying">Retrying…</string>
+    <string name="busy_reconnecting">Reconnecting…</string>
+    <string name="optional_cashfree_details">Optional GSTIN and UPI ID</string>
+</resources>

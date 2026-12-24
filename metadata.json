@@ -1,0 +1,8 @@
+{
+  "name": "Tapzaika",
+  "description": "Tapzaika dashboard APK for restaurant owners to manage live orders, menu items, table NFC tags, sales summaries, and payments.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
