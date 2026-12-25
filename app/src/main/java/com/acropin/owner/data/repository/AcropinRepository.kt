@@ -1626,6 +1626,12 @@ class AcropinRepository(
                                 normName.removeSuffix("s") == normalizedRequested.removeSuffix("s")
                             ))
                 }?.id
+                    // When a new restaurant only has a single default category (e.g. "All"),
+                    // publish into it so CSV/XLSX imports never fail completely.
+                    ?: categories.singleOrNull()?.id
+                    ?: categories.firstOrNull {
+                        it.name.equals("All", ignoreCase = true) || it.id.equals("all", ignoreCase = true)
+                    }?.id
                     ?: throw IOException(
                         if (categories.isEmpty()) {
                             "The live QR menu has no categories configured yet. Create a category on the backend first."
