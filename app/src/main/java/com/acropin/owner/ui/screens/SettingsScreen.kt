@@ -235,12 +235,15 @@ fun SettingsScreen(
         modifier = modifier
             .fillMaxSize()
             .background(screenBg)
-            .testTag("settings_screen")
+            .testTag("settings_screen"),
+        contentAlignment = Alignment.TopCenter
     ) {
         LazyColumn(
             state = listState,
             modifier = Modifier
-                .fillMaxSize()
+                .fillMaxHeight()
+                .fillMaxWidth()
+                .widthIn(max = 720.dp)
                 .testTag("settings_list"),
             contentPadding = PaddingValues(
                 start = 16.dp,
@@ -694,7 +697,8 @@ fun SettingsScreen(
                                     )
                                 }
                             }
-                            .padding(horizontal = 10.dp, vertical = 4.dp)
+                            .heightIn(min = 40.dp)
+                            .padding(horizontal = 12.dp, vertical = 6.dp)
                             .testTag("settings_powered_by_acropin"),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp)

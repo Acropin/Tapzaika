@@ -239,20 +239,23 @@ fun AcropinSplashOverlay(
             contentAlignment = Alignment.Center
         ) {
             val minSafeDimension = if (maxWidth < maxHeight) maxWidth else maxHeight
-            val logoSize = (minSafeDimension * 0.42f).coerceIn(136.dp, 224.dp)
+            val logoSize = (minSafeDimension * 0.40f).coerceIn(132.dp, 260.dp)
             val glowSize = logoSize * 1.55f
+            val iconScale = (minSafeDimension.value / 390f).coerceIn(0.85f, 1.45f)
+            val spreadWidth = maxWidth.coerceAtMost(720.dp)
+            val spreadHeight = maxHeight.coerceAtMost(900.dp)
 
             FloatingRestaurantItems.forEach { item ->
                 val wave = sin(driftProgress + item.phaseOffset)
-                val offsetX = maxWidth * item.xFraction
-                val offsetY = maxHeight * item.yFraction + (wave * 7f).dp
+                val offsetX = spreadWidth * item.xFraction
+                val offsetY = spreadHeight * item.yFraction + (wave * 7f * iconScale).dp
                 Icon(
                     imageVector = item.icon,
                     contentDescription = null,
                     tint = SplashMonoFoodTint.copy(alpha = item.alpha),
                     modifier = Modifier
                         .offset(x = offsetX, y = offsetY)
-                        .size(item.sizeDp)
+                        .size(item.sizeDp * iconScale)
                         .graphicsLayer {
                             rotationZ = item.rotationDeg + wave * 4f
                             alpha = bgAlpha.value

@@ -290,6 +290,7 @@ fun AcropinNotificationHost(
         contentAlignment = Alignment.TopCenter
     ) {
         AnimatedVisibility(
+            modifier = Modifier.widthIn(max = 520.dp),
             visible = visible && displayedPayload != null,
             enter = slideInVertically(
                 animationSpec = tween(durationMillis = 220),
