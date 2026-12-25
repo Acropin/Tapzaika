@@ -54,7 +54,7 @@ internal data class FoodImageAsset(
 internal object FoodImageLibrary {
     private const val MAX_CATALOG_BYTES = 4L * 1024 * 1024
     private const val MAX_CACHE_ENTRIES = 24
-    private const val MAX_PHOTOS_PER_CACHE_ENTRY = 40
+    private const val MAX_PHOTOS_PER_CACHE_ENTRY = 500
     private const val PAGE_SIZE = 50
     private const val MAX_PAGES = 4
     private const val CACHE_TTL_MILLIS = 1_800_000L
@@ -77,7 +77,25 @@ internal object FoodImageLibrary {
         "chaat papdi" to "papdi chaat",
         "gulab jamoon" to "gulab jamun",
         "chai" to "masala chai",
-        "indian masala tea" to "masala chai"
+        "indian masala tea" to "masala chai",
+        "dal makhni" to "dal makhani",
+        "kadhai paneer" to "kadai paneer",
+        "karahi paneer" to "kadai paneer",
+        "chhole" to "chole masala",
+        "chhole masala" to "chole masala",
+        "manchow soup" to "manchow",
+        "veg manchow soup" to "manchow",
+        "sweet corn soup" to "sweet corn",
+        "veg sweet corn soup" to "sweet corn",
+        "hot and sour soup" to "sour",
+        "hot sour soup" to "sour",
+        "lemon coriander soup" to "lemon coriander",
+        "hara bhara kebab" to "harabhara kabab",
+        "hara bhara kabab" to "harabhara kabab",
+        "afghani chicken" to "afgani chicken",
+        "afghani tangri" to "afgani tangri",
+        "seekh kebab" to "seekh kabab",
+        "crispy corn" to "corn"
     )
 
     private val nonVegKeywords = setOf(
@@ -290,7 +308,7 @@ internal object FoodImageLibrary {
             val canonicalMatch = byCanonical[baseNormalized]
                 ?.filter { isCompatible(row.itemName, row.dietaryType, it) }
                 ?.distinctBy(LibraryPhoto::url)
-                ?.singleOrNull()
+                ?.firstOrNull()
             if (canonicalMatch != null) {
                 resolvedByBaseDish[baseNormalized] = canonicalMatch to com.acropin.owner.data.model.ImageMatchStatus.EXACT_CANONICAL
                 return@map row.copy(
@@ -303,7 +321,7 @@ internal object FoodImageLibrary {
             val exactMatch = byExactName[baseNormalized]
                 ?.filter { isCompatible(row.itemName, row.dietaryType, it) }
                 ?.distinctBy(LibraryPhoto::url)
-                ?.singleOrNull()
+                ?.firstOrNull()
             if (exactMatch != null) {
                 resolvedByBaseDish[baseNormalized] = exactMatch to com.acropin.owner.data.model.ImageMatchStatus.EXACT_NORMALIZED
                 return@map row.copy(
@@ -318,7 +336,7 @@ internal object FoodImageLibrary {
                 val aliasMatch = (byExactName[aliasTarget].orEmpty() + byCanonical[aliasTarget].orEmpty())
                     .distinctBy(LibraryPhoto::url)
                     .filter { isCompatible(row.itemName, row.dietaryType, it) }
-                    .singleOrNull()
+                    .firstOrNull()
                 if (aliasMatch != null) {
                     resolvedByBaseDish[baseNormalized] = aliasMatch to com.acropin.owner.data.model.ImageMatchStatus.VERIFIED_ALIAS
                     return@map row.copy(
@@ -328,16 +346,33 @@ internal object FoodImageLibrary {
                 }
             }
 
-            // Priority 5: high-confidence compatible token match (must match ALL core tokens and no style/dietary conflict)
+            // Priority 5: smart compatible token match (exact core set first, then best-scoring subset/overlap with zero dietary/style conflict)
             val queryTokens = tokenizeCore(baseNormalized)
-            if (queryTokens.size >= 2) {
-                val highConfCandidates = distinctPhotos.filter { photo ->
-                    if (!isCompatible(row.itemName, row.dietaryType, photo)) return@filter false
-                    val candidateTokens = tokenizeCore(stripPortionWords(normalizeName(photo.name)))
-                    candidateTokens == queryTokens
-                }.distinctBy(LibraryPhoto::url)
-                if (highConfCandidates.size == 1) {
-                    val picked = highConfCandidates.single()
+            if (queryTokens.isNotEmpty()) {
+                val compatible = distinctPhotos.filter { photo ->
+                    isCompatible(row.itemName, row.dietaryType, photo)
+                }
+                val exactSetMatch = compatible.firstOrNull { photo ->
+                    val candTokens = tokenizeCore(stripPortionWords(normalizeName(photo.name)))
+                    candTokens.isNotEmpty() && candTokens == queryTokens
+                }
+                val picked = exactSetMatch ?: run {
+                    // Fallback: highest token overlap when unambiguous and meaningfully similar
+                    compatible.mapNotNull { photo ->
+                        val candTokens = tokenizeCore(stripPortionWords(normalizeName(photo.name)))
+                        if (candTokens.isEmpty()) return@mapNotNull null
+                        val overlap = queryTokens.intersect(candTokens).size
+                        if (overlap == 0) return@mapNotNull null
+                        val union = queryTokens.union(candTokens).size
+                        val jaccard = overlap.toDouble() / union.toDouble()
+                        val minSize = minOf(queryTokens.size, candTokens.size)
+                        val containsAll = overlap == minSize && minSize >= 1 && jaccard >= 0.5
+                        if (jaccard >= 0.6 || (containsAll && overlap >= 2) || (minSize == 1 && overlap == 1 && jaccard >= 0.5)) {
+                            photo to jaccard
+                        } else null
+                    }.maxByOrNull { it.second }?.first
+                }
+                if (picked != null) {
                     resolvedByBaseDish[baseNormalized] = picked to com.acropin.owner.data.model.ImageMatchStatus.HIGH_CONFIDENCE
                     return@map row.copy(
                         imageUrl = picked.url,
