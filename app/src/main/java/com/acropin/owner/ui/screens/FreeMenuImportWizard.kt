@@ -130,6 +130,7 @@ internal fun FreeMenuImportWizardSheet(
     var pasteBuffer by remember { mutableStateOf("") }
     var importError by remember { mutableStateOf<String?>(null) }
     var report by remember { mutableStateOf<MenuImportReport?>(null) }
+    var isReadingFile by remember { mutableStateOf(false) }
     var isMatchingImages by remember { mutableStateOf(false) }
     var imageMatchNote by remember { mutableStateOf<String?>(null) }
     var editingRow by remember { mutableStateOf<ImportedMenuRow?>(null) }
@@ -175,12 +176,32 @@ internal fun FreeMenuImportWizardSheet(
     val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri != null) {
             scope.launch {
+                isReadingFile = true
+                importError = null
                 try {
-                    val (bytes, fileName, mime) = readDocumentBytesBounded(context, uri)
-                    val parsed = StructuredMenuImporter.parseBytes(bytes, fileName, mime)
-                    handleParsedReport(parsed)
+                    val (parsed, safeName) = withContext(Dispatchers.IO) {
+                        val (bytes, fileName, mime) = readDocumentBytesBounded(context, uri)
+                        val reportParsed = StructuredMenuImporter.parseBytes(bytes, fileName, mime)
+                        reportParsed to (fileName?.takeIf { it.isNotBlank() } ?: "menu file")
+                    }
+                    if (parsed.rows.isEmpty()) {
+                        val emptyMsg = "No menu dishes found in $safeName. Export as CSV or XLSX with dish name and price columns."
+                        importError = emptyMsg
+                        onShowMessage(emptyMsg)
+                    } else {
+                        handleParsedReport(parsed)
+                        onShowMessage("Loaded ${parsed.rows.size} dishes from $safeName")
+                    }
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (e: Exception) {
-                    importError = e.message ?: "Could not read this file. Try CSV or XLSX."
+                    val friendly = e.message?.takeIf {
+                        it.isNotBlank() && !it.contains("failed to fetch", ignoreCase = true)
+                    } ?: "Could not read this file. Please upload a valid CSV, TSV, JSON, or XLSX menu."
+                    importError = friendly
+                    onShowMessage(friendly)
+                } finally {
+                    isReadingFile = false
                 }
             }
         }
@@ -297,7 +318,32 @@ internal fun FreeMenuImportWizardSheet(
                             onNextStep = { currentStep = 1 }
                         )
 
-                        1 -> Step2ImportMenu(
+                        1 -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            if (isReadingFile) {
+                                Surface(
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                    ) {
+                                        CircularProgressIndicator(
+                                            modifier = Modifier.size(18.dp),
+                                            strokeWidth = 2.dp
+                                        )
+                                        Text(
+                                            text = "Reading and validating your menu file…",
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
+                                    }
+                                }
+                            }
+                            Step2ImportMenu(
                             importError = importError,
                             onPasteClick = {
                                 pasteBuffer = clipboard.getText()?.text.orEmpty()
@@ -318,6 +364,7 @@ internal fun FreeMenuImportWizardSheet(
                             },
                             onBackToPrompt = { currentStep = 0 }
                         )
+                        }
 
                         else -> {
                             val currentReport = report
