@@ -29,6 +29,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.foundation.Image
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -660,23 +665,53 @@ fun SettingsScreen(
                 }
             }
 
-            // Build & Version Footer
+            // Compact Version & Powered by Acropin.studio Footer
             item {
-                Text(
-                    text = stringResource(
-                        R.string.settings_build_version_footer,
-                        BuildConfig.VERSION_NAME,
-                        BuildConfig.VERSION_CODE,
-                        BuildConfig.BUILD_TIME
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = textSecondary,
-                    textAlign = TextAlign.Center,
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 4.dp, bottom = 4.dp)
-                        .testTag("settings_version_footer")
-                )
+                        .padding(top = 6.dp, bottom = 8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = stringResource(
+                            R.string.settings_build_version_footer,
+                            BuildConfig.VERSION_NAME
+                        ),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = textSecondary.copy(alpha = 0.85f),
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.testTag("settings_version_footer")
+                    )
+                    Row(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable {
+                                runCatching {
+                                    context.startActivity(
+                                        Intent(Intent.ACTION_VIEW, Uri.parse("https://acropin.com"))
+                                    )
+                                }
+                            }
+                            .padding(horizontal = 10.dp, vertical = 4.dp)
+                            .testTag("settings_powered_by_acropin"),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.settings_powered_by),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = textSecondary.copy(alpha = 0.78f)
+                        )
+                        Image(
+                            painter = painterResource(id = R.drawable.acropin_studio_wordmark),
+                            contentDescription = "Acropin.studio",
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier.height(15.dp)
+                        )
+                    }
+                }
             }
         }
     }

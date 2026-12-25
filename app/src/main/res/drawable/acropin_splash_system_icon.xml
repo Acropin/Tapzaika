@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item
-        android:width="72dp"
-        android:height="72dp"
-        android:gravity="center"
-        android:drawable="@drawable/acropin_splash_chef_logo" />
-</layer-list>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <size
+        android:width="108dp"
+        android:height="108dp" />
+    <solid android:color="@android:color/transparent" />
+</shape>

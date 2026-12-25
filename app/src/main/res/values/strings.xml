@@ -44,7 +44,8 @@
     <string name="customer_menu_theme_err_rate_limited_seconds">Too many theme updates right now. Wait %1$d seconds and retry.</string>
     <string name="customer_menu_theme_err_generic">Could not update customer menu theme. Your live menu stays unchanged.</string>
     <string name="customer_menu_theme_browser_unavailable">No browser app found to open the live menu.</string>
-    <string name="settings_build_version_footer">Version %1$s (%2$d) • Built %3$s</string>
+    <string name="settings_build_version_footer">Version %1$s</string>
+    <string name="settings_powered_by">Powered by</string>
 
     <!-- Settings Redesign, Google Profile, Venue Profile & Language -->
     <string name="settings_title">Settings</string>

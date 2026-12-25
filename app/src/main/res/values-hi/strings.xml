@@ -54,7 +54,8 @@
     <string name="customer_menu_theme_err_rate_limited_seconds">थीम कई बार बदली गई है। %1$d सेकंड बाद फिर कोशिश करें।</string>
     <string name="customer_menu_theme_err_generic">थीम अपडेट नहीं हो सकी। प्रकाशित मेन्यू में कोई बदलाव नहीं हुआ।</string>
     <string name="customer_menu_theme_browser_unavailable">मेन्यू खोलने के लिए कोई ब्राउज़र नहीं मिला।</string>
-    <string name="settings_build_version_footer">वर्शन %1$s (%2$d) • बिल्ड %3$s</string>
+    <string name="settings_build_version_footer">वर्शन %1$s</string>
+    <string name="settings_powered_by">द्वारा संचालित</string>
     <string name="settings_profile_avatar_cd">मालिक की प्रोफ़ाइल फ़ोटो</string>
     <string name="settings_profile_signed_out_hint">मेन्यू और टेबल लेआउट का डेटा इस डिवाइस पर रहता है।</string>
     <string name="settings_sign_out_dialog_title">Acropin से साइन आउट करें?</string>

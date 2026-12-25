@@ -106,6 +106,5 @@ class StaleBuildSafeguardTest {
         composeTestRule.onNodeWithTag("settings_version_footer")
             .assertIsDisplayed()
             .assertTextContains(BuildConfig.VERSION_NAME, substring = true)
-            .assertTextContains(BuildConfig.BUILD_TIME, substring = true)
     }
 }
