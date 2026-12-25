@@ -474,7 +474,6 @@ class AcropinOwnerViewModel(
     fun refreshOrders() {
         viewModelScope.launch {
             repository.refreshOrders(includeRevenue = true)
-            if (!repository.isOffline.value) _toastMessage.value = "Synced with Tapzaika server"
         }
     }
 

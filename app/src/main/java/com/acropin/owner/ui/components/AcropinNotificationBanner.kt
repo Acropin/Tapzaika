@@ -275,7 +275,12 @@ fun AcropinNotificationHost(
 
     LaunchedEffect(message, explicitTone) {
         if (!message.isNullOrBlank()) {
-            displayedPayload = classifyAcropinToast(message, explicitTone)
+            val next = classifyAcropinToast(message, explicitTone)
+            // Avoid re-popping the exact same notification while it is already showing.
+            if (visible && displayedPayload?.message == next.message && displayedPayload?.tone == next.tone) {
+                return@LaunchedEffect
+            }
+            displayedPayload = next
             payloadSequence += 1L
             visible = true
         } else {

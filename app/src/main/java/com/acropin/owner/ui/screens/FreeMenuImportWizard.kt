@@ -190,7 +190,6 @@ internal fun FreeMenuImportWizardSheet(
                         onShowMessage(emptyMsg)
                     } else {
                         handleParsedReport(parsed)
-                        onShowMessage("Loaded ${parsed.rows.size} dishes from $safeName")
                     }
                 } catch (e: CancellationException) {
                     throw e
