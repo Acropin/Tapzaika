@@ -5,6 +5,7 @@ import com.acropin.owner.data.model.QrCodeGenerator
 import com.acropin.owner.data.model.QrErrorCorrectionLevel
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -70,6 +71,8 @@ internal fun RotatingApprovalDialog(businessSlug: String, secret: String, expire
     AlertDialog(
         modifier = Modifier.testTag("approve_qr_dialog"),
         onDismissRequest = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(24.dp),
         title = { Text("Approve QR") },
         text = {
             Column(
@@ -82,7 +85,7 @@ internal fun RotatingApprovalDialog(businessSlug: String, secret: String, expire
                     OutlinedButton(onClick = { expanded = true }, enabled = tables.isNotEmpty()) {
                         Text(table ?: if (tables.isEmpty()) "No tables configured" else "Choose table")
                     }
-                    DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                    DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, containerColor = MaterialTheme.colorScheme.surface) {
                         tables.forEach { number ->
                             DropdownMenuItem(text = { Text(number) }, onClick = { selected = number; expanded = false })
                         }
