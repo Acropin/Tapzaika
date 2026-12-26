@@ -30,7 +30,7 @@ android {
     val googleWebClientId = providers.gradleProperty("googleWebClientId")
       .orElse(providers.environmentVariable("GOOGLE_WEB_CLIENT_ID"))
       .orElse("")
-      .get()
+      .get().trim()
     val acropinBaseUrl = providers.gradleProperty("acropinBaseUrl")
       .orElse(providers.environmentVariable("ACROPIN_BASE_URL"))
       .orElse("https://tapzaikamenu.acropin.com")
