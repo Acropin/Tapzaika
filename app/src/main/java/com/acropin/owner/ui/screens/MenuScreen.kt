@@ -47,7 +47,7 @@ import com.acropin.owner.data.importer.MenuJsonImporter
 import com.acropin.owner.data.model.MenuItem
 import com.acropin.owner.data.remote.LibraryPhoto
 import com.acropin.owner.ui.AcropinOwnerViewModel
-import coil.compose.AsyncImage
+import com.acropin.owner.data.model.dishImage
 import coil.request.ImageRequest
 import com.acropin.owner.ui.components.AcropinFastSwitch
 import com.acropin.owner.ui.components.ClaymorphicSurface
@@ -710,7 +710,10 @@ fun MenuScreen(
         }
 
         if (showFreeImportWizard) {
+            val currentDishes by viewModel.menuItems.collectAsStateWithLifecycle()
             FreeMenuImportWizardSheet(
+                existingIds = currentDishes.map { it.id },
+                onReplace = viewModel::replaceMenu,
                 currency = settings.currencySymbol,
                 darkTheme = isDark,
                 initialStep = freeImportInitialStep,
@@ -958,7 +961,7 @@ fun MenuItemCard(
 ) {
     val appContext = LocalContext.current.applicationContext
     val imageRequest = remember(item.imageUrl, appContext) {
-        if (item.imageUrl.isNotBlank()) {
+        if (item.imageUrl.dishImage().isNotEmpty()) {
             ImageRequest.Builder(appContext)
                 .data(item.imageUrl)
                 .size(160)
@@ -981,7 +984,6 @@ fun MenuItemCard(
     val visuals = remember(item.category) { categoryVisualsFor(item.category) }
     val thumbBg = if (darkPalette) visuals.bgDark else visuals.bgLight
     val thumbBorder = if (darkPalette) visuals.borderDark else visuals.borderLight
-    val thumbTint = if (darkPalette) visuals.tintDark else visuals.tintLight
 
     Card(
         modifier = modifier
@@ -1009,21 +1011,7 @@ fun MenuItemCard(
                         .border(1.dp, thumbBorder, RoundedCornerShape(14.dp)),
                     contentAlignment = Alignment.Center
                 ) {
-                    if (imageRequest != null) {
-                        AsyncImage(
-                            model = imageRequest,
-                            contentDescription = item.name,
-                            modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Crop
-                        )
-                    } else {
-                        Icon(
-                            imageVector = visuals.icon,
-                            contentDescription = null,
-                            tint = thumbTint,
-                            modifier = Modifier.size(26.dp)
-                        )
-                    }
+                    DishImage(imageRequest, item.name)
 
                     Box(
                         modifier = Modifier
@@ -1432,12 +1420,7 @@ fun MenuEditorContent(
                         .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp)),
                     color = MaterialTheme.colorScheme.surfaceVariant
                 ) {
-                    AsyncImage(
-                        model = imageUrl,
-                        contentDescription = "Dish preview",
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop
-                    )
+                    DishImage(imageUrl, "Dish preview")
                 }
             }
         }

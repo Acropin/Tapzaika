@@ -198,14 +198,14 @@ class AcropinOwnerTest {
         assertEquals("Table 25", newTable.tableNumber)
         assertEquals("Outdoor Patio", newTable.zone)
         assertEquals(6, newTable.capacity)
-        assertTrue("QR payload should target multi-tenant venue", newTable.qrPayload.contains("business=rest_acropin_01"))
+        assertTrue("QR payload should target multi-tenant venue", newTable.qrPayload.contains("/browse/rest_acropin_01#t="))
         assertTrue("QR payload should embed opaque tbl_ token", newTable.qrPayload.contains("t=tbl_"))
         assertTrue("Table record should store opaque token", newTable.tableToken.startsWith("tbl_"))
 
         val rotated = repository.rotateTableQrToken("Table 25").getOrThrow()
         assertNotEquals("Rotation must issue a fresh token", newTable.tableToken, rotated.tableToken)
         assertNotEquals("Rotation must change the QR URL", newTable.qrPayload, rotated.qrPayload)
-        assertTrue("Rotated URL must preserve ?business=&t=tbl_ contract", rotated.qrPayload.contains("t=tbl_"))
+        assertTrue("Rotated URL must preserve /browse/ and #t=tbl_ contract", rotated.qrPayload.contains("t=tbl_"))
     }
 
     @Test
@@ -760,7 +760,7 @@ class AcropinOwnerTest {
         assertEquals("Aarav Sharma", autoTenant.cashfreeLegalName)
         assertTrue(
             "Table QR URLs should immediately embed the generated Restaurant ID",
-            repository.tables.value.all { it.qrPayload.contains("business=${autoTenant.businessSlug}") }
+            repository.tables.value.all { it.qrPayload.contains("/browse/${autoTenant.businessSlug}#t=") }
         )
 
         repository.markEasySetupCompleted(true)

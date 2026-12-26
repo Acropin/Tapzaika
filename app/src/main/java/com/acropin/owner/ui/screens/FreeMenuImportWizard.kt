@@ -42,7 +42,6 @@ import androidx.compose.material.icons.rounded.ContentPaste
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
-import androidx.compose.material.icons.rounded.ImageNotSupported
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.UploadFile
 import androidx.compose.material.icons.rounded.WarningAmber
@@ -75,7 +74,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -85,7 +83,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil.compose.AsyncImage
 import com.acropin.owner.data.importer.StructuredMenuImporter
 import com.acropin.owner.data.model.ImageMatchStatus
 import com.acropin.owner.data.model.ImportedMenuRow
@@ -117,6 +114,8 @@ internal fun FreeMenuImportWizardSheet(
     darkTheme: Boolean,
     initialStep: Int = 0,
     onShowMessage: (String) -> Unit,
+    existingIds: List<String>,
+    onReplace: (List<String>, List<MenuItem>) -> Unit,
     onPublishMenu: (items: List<MenuItem>, missingImageDishNames: List<String>) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -134,16 +133,18 @@ internal fun FreeMenuImportWizardSheet(
     var isMatchingImages by remember { mutableStateOf(false) }
     var imageMatchNote by remember { mutableStateOf<String?>(null) }
     var editingRow by remember { mutableStateOf<ImportedMenuRow?>(null) }
+    var replacing by remember { mutableStateOf<List<String>?>(null) }
     var showPublishConfirm by remember { mutableStateOf(false) }
 
-    fun runImageMatching(parsed: MenuImportReport) {
+    fun runImageMatching(parsed: MenuImportReport, refresh: Boolean = false) {
         scope.launch {
             isMatchingImages = true
             imageMatchNote = "Matching approved Tapzaika food library photos…"
             try {
-                val uniqueNames = parsed.rows.map { it.itemName }.distinct()
-                val photos = FoodImageLibrary.fetchCatalogForBatchMatch(uniqueNames)
-                val matchedRows = FoodImageLibrary.matchMenuImportRows(parsed.rows, photos)
+                val photos = FoodImageLibrary.findPhotos(context.cacheDir, refresh = refresh)
+                val matchedRows = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                    FoodImageLibrary.matchMenuImportRows(parsed.rows, photos)
+                }
                 val updatedRows = matchedRows.map { row ->
                     if (row.imageUrl.isBlank()) row.copy(imageMatchStatus = ImageMatchStatus.IMAGE_REQUESTED)
                     else row
@@ -152,7 +153,7 @@ internal fun FreeMenuImportWizardSheet(
                 val matchedCount = updatedRows.count { it.imageUrl.isNotBlank() }
                 val missingCount = updatedRows.count { it.imageUrl.isBlank() }
                 imageMatchNote = when {
-                    photos.isEmpty() -> "Food library is currently unreachable. Items stay ready to publish with placeholders."
+                    photos.isEmpty() -> "The approved library is empty. Dishes can still be published."
                     matchedCount == 0 -> "No exact library photos matched yet. Unmatched dish names will be queued for photo requests."
                     else -> "$matchedCount matched safely · $missingCount marked as image requested."
                 }
@@ -382,8 +383,9 @@ internal fun FreeMenuImportWizardSheet(
                                             }
                                         )
                                     },
-                                    onRetryImageMatch = { runImageMatching(currentReport) },
-                                    onConfirmPublish = {
+                                    onRetryImageMatch = { runImageMatching(currentReport, true) },
+                                    onConfirmPublish = { replace ->
+                                        replacing = if (replace) existingIds else null
                                         if (currentReport.pricesRequiringReview > 0) {
                                             onShowMessage("Fix ${currentReport.pricesRequiringReview} missing price(s) before publishing.")
                                         } else {
@@ -470,14 +472,15 @@ internal fun FreeMenuImportWizardSheet(
         if (currentReport != null) {
             AlertDialog(
                 onDismissRequest = { showPublishConfirm = false },
-                title = { Text("Confirm & publish menu?", fontWeight = FontWeight.Bold) },
+                title = { Text(if (replacing != null) "Replace whole menu?" else "Confirm & publish menu?", fontWeight = FontWeight.Bold) },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(
-                            "This adds ${currentReport.totalMenuItems} dish(es) across ${currentReport.categoriesDetected} categories to your restaurant menu without overwriting existing dishes."
+                            if (replacing != null) "This deletes all ${replacing?.size} existing dishes and imports the reviewed dishes. Tables and orders stay unchanged. This cannot be undone."
+                            else "This adds ${currentReport.totalMenuItems} dish(es) across ${currentReport.categoriesDetected} categories to your restaurant menu without overwriting existing dishes."
                         )
                         val missing = currentReport.missingImageDishNames.size
-                        if (missing > 0) {
+                        if (missing > 0 && replacing == null) {
                             Text(
                                 "$missing unmatched dish name(s) (names only, never prices) will be queued for the Tapzaika food image library.",
                                 style = MaterialTheme.typography.bodySmall,
@@ -491,11 +494,13 @@ internal fun FreeMenuImportWizardSheet(
                         onClick = {
                             showPublishConfirm = false
                             val itemsToSave = currentReport.activeRows.map { it.toMenuItem() }
-                            onPublishMenu(itemsToSave, currentReport.missingImageDishNames)
+                            val ids = replacing
+                            if (ids != null) onReplace(ids, itemsToSave)
+                            else onPublishMenu(itemsToSave, currentReport.missingImageDishNames)
                             onDismiss()
                         },
                         modifier = Modifier.testTag("confirm_publish_menu_final_btn")
-                    ) { Text("Publish Now") }
+                    ) { Text(if (replacing != null) "Delete and replace" else "Publish Now") }
                 },
                 dismissButton = {
                     OutlinedButton(onClick = { showPublishConfirm = false }) { Text("Go back") }
@@ -742,7 +747,7 @@ private fun Step3ReviewAndPublish(
     onEditRow: (ImportedMenuRow) -> Unit,
     onToggleRowAvailable: (ImportedMenuRow) -> Unit,
     onRetryImageMatch: () -> Unit,
-    onConfirmPublish: () -> Unit
+    onConfirmPublish: (Boolean) -> Unit
 ) {
     val activeRows = report.activeRows
     val groupedByDish = remember(activeRows) {
@@ -781,12 +786,13 @@ private fun Step3ReviewAndPublish(
                         Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
                     }
                     Text(
-                        imageMatchNote.orEmpty(),
+                        imageMatchNote.orEmpty() + if (report.missingImageDishNames.isEmpty() || isMatchingImages) ""
+                        else report.missingImageDishNames.joinToString(", ", prefix = "\nMissing photos: "),
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.weight(1f)
                     )
                     if (!isMatchingImages) {
-                        TextButton(onClick = onRetryImageMatch) { Text("Retry") }
+                        TextButton(onClick = onRetryImageMatch) { Text("Refresh photos") }
                     }
                 }
             }
@@ -817,21 +823,7 @@ private fun Step3ReviewAndPublish(
                                 .background(MaterialTheme.colorScheme.surfaceVariant),
                             contentAlignment = Alignment.Center
                         ) {
-                            if (first.imageUrl.isNotBlank()) {
-                                AsyncImage(
-                                    model = first.imageUrl,
-                                    contentDescription = first.itemName,
-                                    modifier = Modifier.fillMaxWidth(),
-                                    contentScale = ContentScale.Crop
-                                )
-                            } else {
-                                Icon(
-                                    Icons.Rounded.ImageNotSupported,
-                                    contentDescription = "No image yet",
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
+                            DishImage(first.imageUrl, first.itemName)
                         }
 
                         Column(modifier = Modifier.weight(1f)) {
@@ -900,8 +892,8 @@ private fun Step3ReviewAndPublish(
         }
 
         Button(
-            onClick = onConfirmPublish,
-            enabled = report.totalMenuItems > 0 && report.pricesRequiringReview == 0,
+            onClick = { onConfirmPublish(false) },
+            enabled = !isMatchingImages && report.totalMenuItems > 0 && report.pricesRequiringReview == 0,
             shape = RoundedCornerShape(14.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = if (darkTheme) StatusEmerald else StatusEmeraldLightText,
@@ -915,6 +907,10 @@ private fun Step3ReviewAndPublish(
             Icon(Icons.Rounded.CheckCircle, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
             Text("Confirm & Publish Menu", fontWeight = FontWeight.Bold)
+        }
+        OutlinedButton(onClick = { onConfirmPublish(true) }, modifier = Modifier.fillMaxWidth(),
+            enabled = !isMatchingImages && report.totalMenuItems > 0 && report.pricesRequiringReview == 0) {
+            Text("Replace whole menu")
         }
     }
 }

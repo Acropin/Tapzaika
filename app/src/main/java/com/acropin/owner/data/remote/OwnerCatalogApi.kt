@@ -1,4 +1,5 @@
 package com.acropin.owner.data.remote
+import com.acropin.owner.data.model.dishImage
 
 import com.acropin.owner.data.model.MenuItem
 import com.squareup.moshi.JsonClass
@@ -55,6 +56,10 @@ internal interface OwnerCatalogApi {
     suspend fun setCashPin(@Header("Authorization") token: String, @Path("slug") slug: String,
                            @Body pin: Map<String, String>): Response<CashPinConfirmation>
 
+    @PUT("api/businesses/{slug}/tables/{id}/active")
+    suspend fun setTableActive(@Header("Authorization") token: String, @Path("slug") slug: String,
+                               @Path("id") id: String, @Body fields: Map<String, Boolean>): Response<OwnerTableResponse>
+
     @GET("api/businesses/{slug}/tables")
     suspend fun tables(@Header("Authorization") token: String, @Path("slug") slug: String): Response<OwnerTables>
 
@@ -73,6 +78,10 @@ internal interface OwnerCatalogApi {
     @GET("api/businesses/{slug}/menu")
     suspend fun getMenu(@Header("Authorization") token: String, @Path("slug") slug: String): Response<OwnerCatalog>
 
+    @PUT("api/businesses/{slug}/menu")
+    suspend fun replaceMenu(@Header("Authorization") token: String, @Path("slug") slug: String,
+                            @Body replacement: MenuReplacement): Response<OwnerCatalog>
+
     @POST("api/businesses/{slug}/menu")
     suspend fun addDish(
         @Header("Authorization") token: String, @Path("slug") slug: String, @Body dish: OwnerCatalogDishUpdate
@@ -82,6 +91,12 @@ internal interface OwnerCatalogApi {
     suspend fun updateDish(
         @Header("Authorization") token: String, @Path("slug") slug: String, @Path("id") id: String,
         @Body dish: OwnerCatalogDishUpdate
+    ): Response<OwnerCatalogDishResponse>
+
+    @PUT("api/businesses/{slug}/menu/{id}")
+    suspend fun fillPhoto(
+        @Header("Authorization") token: String, @Path("slug") slug: String, @Path("id") id: String,
+        @Body fields: Map<String, String>
     ): Response<OwnerCatalogDishResponse>
 
     @DELETE("api/businesses/{slug}/menu/{id}")
@@ -109,7 +124,7 @@ internal data class OwnerCatalogDish(
     fun toMenuItem(categories: List<OwnerCatalogCategory>) = MenuItem(
         id = id, name = name, description = description, price = price,
         category = categories.firstOrNull { it.id == categoryId }?.name ?: categoryId,
-        isAvailable = available, imageUrl = image, isVeg = isVeg, prepTimeMinutes = prepTimeMinutes
+        isAvailable = available, imageUrl = image.dishImage(), isVeg = isVeg, prepTimeMinutes = prepTimeMinutes
     )
 }
 
@@ -121,3 +136,6 @@ internal data class OwnerCatalogDishUpdate(
     val name: String, val categoryId: String, val price: Double, val description: String,
     val image: String, val isVeg: Boolean, val available: Boolean, val prepTimeMinutes: Int
 )
+
+@JsonClass(generateAdapter = true)
+internal data class MenuReplacement(val expectedIds: List<String>, val products: List<OwnerCatalogDishUpdate>)

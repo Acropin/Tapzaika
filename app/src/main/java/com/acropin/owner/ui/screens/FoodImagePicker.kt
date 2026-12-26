@@ -36,6 +36,7 @@ internal fun FoodImagePicker(
     onSelect: (LibraryPhoto) -> Unit,
     onDismiss: () -> Unit
 ) {
+    val dir = androidx.compose.ui.platform.LocalContext.current.cacheDir
     var search by remember { mutableStateOf(initialSearch.take(120)) }
     val query = search.trim()
     var result by remember { mutableStateOf<Result<List<LibraryPhoto>>?>(null) }
@@ -50,7 +51,7 @@ internal fun FoodImagePicker(
         loading = true
         delay(350)
         try {
-            result = loadLibraryPhotos(query)
+            result = loadLibraryPhotos(dir, query)
         } finally {
             loading = false
         }
@@ -107,9 +108,9 @@ internal fun FoodImagePicker(
     )
 }
 
-internal suspend fun loadLibraryPhotos(query: String = ""): Result<List<LibraryPhoto>> =
+internal suspend fun loadLibraryPhotos(dir: java.io.File, query: String = ""): Result<List<LibraryPhoto>> =
     try {
-        Result.success(FoodImageLibrary.findPhotos(query))
+        Result.success(FoodImageLibrary.findPhotos(dir, query))
     } catch (error: CancellationException) {
         throw error
     } catch (error: Exception) {

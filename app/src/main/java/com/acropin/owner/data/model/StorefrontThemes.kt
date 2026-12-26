@@ -307,7 +307,7 @@ object StorefrontThemeCatalog {
             .replace("+", "%20")
         val encodedToken = URLEncoder.encode(tableToken.trim(), StandardCharsets.UTF_8.name())
             .replace("+", "%20")
-        return "$scheme://$customerHost/?business=$encodedKey&t=$encodedToken"
+        return "$scheme://$customerHost/browse/$encodedKey#t=$encodedToken"
     }
 
     /**
