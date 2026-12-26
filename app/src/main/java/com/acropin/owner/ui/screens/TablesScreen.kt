@@ -267,6 +267,7 @@ fun TablesScreen(
             items(tables, key = { it.tableNumber }) { table ->
                 TableCard(
                     table = table,
+                    onActiveChange = { viewModel.setTableActive(table, it) },
                     onViewQr = { selectedTableNumberForQr = table.tableNumber },
                     darkTheme = darkTheme
                 )
@@ -390,6 +391,7 @@ fun TablesScreen(
 fun TableCard(
     table: DiningTable,
     onViewQr: () -> Unit,
+    onActiveChange: (Boolean) -> Unit = {},
     darkTheme: Boolean = false,
     modifier: Modifier = Modifier
 ) {
@@ -456,7 +458,7 @@ fun TableCard(
                             modifier = Modifier
                                 .size(7.dp)
                                 .clip(CircleShape)
-                                .background(Color(0xFF22C55E))
+                                .background(if (table.active) Color(0xFF22C55E) else Color.Gray)
                         )
                         Text(
                             text = table.tableNumber,
@@ -479,7 +481,7 @@ fun TableCard(
                     }
 
                     Text(
-                        text = "QR Ordering Ready",
+                        text = if (table.active) "QR ordering active" else "QR ordering paused",
                         fontSize = 12.sp,
                         color = textSecondary
                     )
@@ -510,6 +512,11 @@ fun TableCard(
                 }
             }
 
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("Allow QR orders", color = textPrimary)
+                Switch(checked = table.active, onCheckedChange = onActiveChange)
+            }
             Button(
                 onClick = onViewQr,
                 modifier = Modifier

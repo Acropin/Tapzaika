@@ -575,31 +575,7 @@ class AcropinOwnerViewModel(
 
     suspend fun refreshLiveMenu(): Result<Unit> = repository.refreshLiveMenu()
 
-    fun importMenuItems(items: List<MenuItem>) {
-        if (items.isEmpty()) return
-        val targetSession = session.value
-        val targetSettings = settings.value
-        viewModelScope.launch {
-            var savedCount = 0
-            var failureMessage: String? = null
-            for (item in items) {
-                val current = settings.value
-                if (session.value != targetSession || current.restaurantId != targetSettings.restaurantId ||
-                    current.businessSlug != targetSettings.businessSlug || current.serverBaseUrl != targetSettings.serverBaseUrl
-                ) {
-                    failureMessage = "The active restaurant changed."
-                    break
-                }
-                repository.saveMenuItem(item)
-                    .onSuccess { savedCount++ }
-                    .onFailure { if (failureMessage == null) failureMessage = "${item.name}: ${it.message ?: "Could not save dish."}" }
-            }
-            if (savedCount > 0) {
-                repository.refreshLiveMenu()
-            }
-            _toastMessage.value = listOfNotNull("Added $savedCount of ${items.size} dishes.", failureMessage).joinToString(" ")
-        }
-    }
+    fun importMenuItems(items: List<MenuItem>) = publishImportedMenuItems(items, emptyList())
 
     fun showMessage(message: String) {
         _toastMessage.value = message
@@ -667,52 +643,60 @@ class AcropinOwnerViewModel(
         }
     }
 
-    /**
-     * Publishes imported dishes without silently overwriting existing menu items
-     * sharing the same normalized category + name, and queues only unmatched dish names.
-     */
-    fun publishImportedMenuItems(items: List<MenuItem>, missingImageDishNames: List<String>) {
-        if (items.isEmpty()) return
-        val targetSession = session.value
-        val targetSettings = settings.value
-        val existingKeys = menuItems.value.map { "${it.category.trim().lowercase()}|${it.name.trim().lowercase()}" }.toSet()
-        val toCreate = items.filterNot {
-            val key = "${it.category.trim().lowercase()}|${it.name.trim().lowercase()}"
-            key in existingKeys
-        }
-        val skippedExisting = items.size - toCreate.size
+    private var publishing = false
 
+    fun replaceMenu(expectedIds: List<String>, items: List<MenuItem>) {
+        if (publishing) return showMessage("An import is already running.")
+        publishing = true
         viewModelScope.launch {
-            var savedCount = 0
-            var failureMessage: String? = null
-            for (item in toCreate) {
-                val current = settings.value
-                if (session.value != targetSession || current.restaurantId != targetSettings.restaurantId ||
-                    current.businessSlug != targetSettings.businessSlug || current.serverBaseUrl != targetSettings.serverBaseUrl
-                ) {
-                    failureMessage = "The active restaurant changed."
-                    break
+            try {
+                repository.replaceMenu(expectedIds, items)
+                    .onSuccess { showMessage("Replaced menu with ${menuItems.value.size} dishes.") }
+                    .onFailure { showMessage(it.message ?: "Replacement failed. Refresh the menu.") }
+            } finally {
+                publishing = false
+            }
+        }
+    }
+
+    fun publishImportedMenuItems(items: List<MenuItem>, missingImageDishNames: List<String>) {
+        if (items.isEmpty() || publishing) return
+        val targetSession = session.value
+        val target = settings.value
+        fun sameRestaurant() = session.value == targetSession && settings.value.let {
+            it.restaurantId == target.restaurantId && it.businessSlug == target.businessSlug &&
+                it.serverBaseUrl == target.serverBaseUrl
+        }
+        publishing = true
+        viewModelScope.launch {
+            try {
+                if (!isPreviewMode() && repository.refreshLiveMenu().isFailure) {
+                    showMessage("Could not check existing dishes. Import stopped.")
+                    return@launch
                 }
-                repository.saveMenuItem(item)
-                    .onSuccess { savedCount++ }
-                    .onFailure { if (failureMessage == null) failureMessage = "${item.name}: ${it.message ?: "Could not save dish."}" }
+                val changes = planImport(menuItems.value, items)
+                var added = 0
+                var filled = 0
+                val failed = mutableListOf<String>()
+                for (item in changes) {
+                    if (!sameRestaurant()) {
+                        showMessage("Restaurant changed. Import stopped.")
+                        return@launch
+                    }
+                    repository.saveImportedDish(item)
+                        .onSuccess { if (item.id.isBlank()) added++ else filled++ }
+                        .onFailure { failed.add(item.name) }
+                }
+                if (!sameRestaurant()) return@launch
+                val missing = menuItems.value.filter { it.imageUrl.dishImage().isEmpty() }
+                    .map { it.name.dishKey() }.toSet()
+                _requestedImageDishNames.update { it.intersect(missing) }
+                showMessage("Added $added, filled $filled photos, skipped ${items.size - changes.size}." +
+                    if (failed.isEmpty()) "" else " Failed: ${failed.joinToString()}")
+                submitMissingImageRequestsInternal(missingImageDishNames.filter { it.dishKey() in missing })
+            } finally {
+                publishing = false
             }
-
-            if (savedCount > 0) {
-                repository.refreshLiveMenu()
-            }
-
-            if (missingImageDishNames.isNotEmpty()) {
-                submitMissingImageRequestsInternal(missingImageDishNames)
-            }
-
-            val summary = buildList {
-                add("Published $savedCount new dish(es).")
-                if (skippedExisting > 0) add("Skipped $skippedExisting existing dish(es) to avoid overwriting.")
-                if (missingImageDishNames.isNotEmpty()) add("Queued ${missingImageDishNames.size} missing image name(s).")
-                if (failureMessage != null) add(failureMessage)
-            }.joinToString(" ")
-            _toastMessage.value = summary
         }
     }
 
@@ -754,6 +738,13 @@ class AcropinOwnerViewModel(
             repository.deleteMenuItem(dishId)
                 .onSuccess { _toastMessage.value = "Dish removed from active menu" }
                 .onFailure { _toastMessage.value = it.message ?: "Could not remove dish." }
+        }
+    }
+
+    fun setTableActive(table: DiningTable, active: Boolean) {
+        viewModelScope.launch {
+            repository.setTableActive(table, active)
+                .onFailure { showMessage(it.message ?: "Could not update table status.") }
         }
     }
 

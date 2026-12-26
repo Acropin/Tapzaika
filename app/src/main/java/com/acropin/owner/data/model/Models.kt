@@ -95,7 +95,8 @@ data class DiningTable(
     val lastScannedAt: Long? = null,
     val tableToken: String = "",
     val tokenRotatedAt: Long = System.currentTimeMillis(),
-    val serverId: String? = null
+    val serverId: String? = null,
+    val active: Boolean = true
 )
 
 @JsonClass(generateAdapter = true)

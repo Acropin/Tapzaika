@@ -1,4 +1,5 @@
 package com.acropin.owner.data.importer
+import com.acropin.owner.data.model.dishImage
 
 import com.acropin.owner.data.model.MenuItem
 import com.squareup.moshi.JsonClass
@@ -48,7 +49,7 @@ object MenuJsonImporter {
             require(price != null && price.isFinite() && price > 0.0) {
                 "Dish $displayIndex needs its exact price. Correct it in the JSON; prices are never guessed."
             }
-            val imageUrl = dish.imageUrl?.trim().orEmpty().takeIf { it.startsWith("https://", ignoreCase = true) }.orEmpty()
+            val imageUrl = dish.imageUrl.orEmpty().dishImage().takeIf { it.startsWith("https://", ignoreCase = true) }.orEmpty()
 
             MenuItem(
                 id = "",

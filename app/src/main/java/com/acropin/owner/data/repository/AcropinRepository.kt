@@ -22,6 +22,7 @@ import com.acropin.owner.data.remote.TableCreation
 import com.acropin.owner.BuildConfig
 import com.acropin.owner.data.remote.OwnerCatalogCategory
 import com.acropin.owner.data.remote.OwnerCatalogDishUpdate
+import com.acropin.owner.data.remote.MenuReplacement
 import com.acropin.owner.data.remote.OwnerIdentityApiService
 import com.acropin.owner.data.remote.OwnerIdentityRequest
 import com.acropin.owner.data.remote.OwnerRegistrationRequest
@@ -1600,6 +1601,59 @@ class AcropinRepository(
         }
     }
 
+    suspend fun replaceMenu(expectedIds: List<String>, rows: List<MenuItem>): Result<Unit> {
+        val access = liveMenuAccess()
+        return menuLock.withLock {
+            try {
+                val items = planImport(emptyList(), rows)
+                require(items.isNotEmpty() && items.all { it.name.isNotBlank() && it.price > 0 && it.price.isFinite() })
+                require(_menuItems.value.map { it.id } == expectedIds) { "Menu changed. Review the replacement again." }
+                if (isPreview()) {
+                    _menuItems.value = items.map { it.copy(id = UUID.randomUUID().toString()) }
+                } else {
+                    if (access == null) throw IOException("Connect restaurant owner access first.")
+                    requireCurrentMenuAccess(access)
+                    val categories = loadedMenuCategories.orEmpty()
+                    val products = items.map { item ->
+                        val category = categories.firstOrNull { it.name.equals(item.category, true) }
+                            ?: categories.firstOrNull { it.id == "all" || it.name.equals("All", true) }
+                            ?: throw IOException("No category for ${item.name}. Menu unchanged.")
+                        OwnerCatalogDishUpdate(item.name, category.id, item.price, item.description,
+                            item.imageUrl.dishImage(), item.isVeg, item.isAvailable, item.prepTimeMinutes)
+                    }
+                    val response = catalogService(access.baseUrl).replaceMenu(access.token, access.slug,
+                        MenuReplacement(expectedIds, products))
+                    if (!response.isSuccessful) throw IOException("Replacement failed (${response.code()}). Refresh and review the menu.")
+                    applyLiveMenu(access, response.menuFor(access))
+                }
+                Result.success(Unit)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                Result.failure(error)
+            }
+        }
+    }
+
+    suspend fun saveImportedDish(item: MenuItem): Result<MenuItem> {
+        if (item.id.isEmpty() || isPreview()) return saveMenuItem(item)
+        return menuLock.withLock {
+            try {
+                val access = liveMenuAccess() ?: throw IOException("Connect restaurant owner access first.")
+                val response = catalogService(access.baseUrl).fillPhoto(access.token, access.slug, item.id,
+                    mapOf("image" to item.imageUrl))
+                requireCurrentMenuAccess(access)
+                val product = response.body()?.product?.takeIf { response.isSuccessful && it.id == item.id }
+                    ?: throw IOException("Could not update the dish photo.")
+                Result.success(product.toMenuItem(loadedMenuCategories.orEmpty()).also(::updateMenuState))
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                Result.failure(error)
+            }
+        }
+    }
+
     suspend fun saveMenuItem(item: MenuItem): Result<MenuItem> {
         if (item.name.isBlank()) {
             return Result.failure(IllegalArgumentException("Dish title cannot be empty."))
@@ -1642,7 +1696,7 @@ class AcropinRepository(
                     )
                 val update = OwnerCatalogDishUpdate(
                     item.name, categoryId, item.price, item.description,
-                    item.imageUrl.ifBlank { "/pwa-192x192.png" }, item.isVeg, item.isAvailable, item.prepTimeMinutes
+                    item.imageUrl.dishImage(), item.isVeg, item.isAvailable, item.prepTimeMinutes
                 )
                 val response = if (item.id.isBlank()) api.addDish(access.token, access.slug, update)
                     else api.updateDish(access.token, access.slug, item.id, update)
@@ -1747,6 +1801,28 @@ class AcropinRepository(
             val body = response.body()?.takeIf { response.isSuccessful && it.businessSlug == access.slug }
                 ?: throw IOException("Could not load the restaurant tables.")
             _tables.value = body.tables.map { it.toTable(access.baseUrl, access.slug) }.distinctBy { it.tableNumber }
+            Result.success(Unit)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            Result.failure(error)
+        }
+    }
+
+    suspend fun setTableActive(table: DiningTable, active: Boolean): Result<Unit> = tableLock.withLock {
+        try {
+            val updated = if (isPreview()) table.copy(active = active) else {
+                val access = liveMenuAccess() ?: throw IOException("Connect restaurant owner access first.")
+                val id = table.serverId ?: throw IOException("Refresh tables first.")
+                val response = catalogService(access.baseUrl).setTableActive(access.token, access.slug, id,
+                    mapOf("active" to active))
+                requireCurrentMenuAccess(access)
+                response.body()?.takeIf { response.isSuccessful && it.businessSlug == access.slug }
+                    ?.table?.toTable(access.baseUrl, access.slug)
+                    ?.takeIf { it.serverId == id && it.tableToken == table.tableToken && it.active == active }
+                    ?: throw IOException("Could not confirm table status. Refresh tables.")
+            }
+            _tables.update { list -> list.map { if (it.tableToken == table.tableToken) updated else it } }
             Result.success(Unit)
         } catch (cancelled: CancellationException) {
             throw cancelled

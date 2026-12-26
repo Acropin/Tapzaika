@@ -1,5 +1,6 @@
 package com.acropin.owner.data.importer
 
+import com.acropin.owner.data.model.dishKey
 import com.acropin.owner.data.model.ImageMatchStatus
 import com.acropin.owner.data.model.ImportedMenuRow
 import com.acropin.owner.data.model.MenuDietaryType
@@ -20,7 +21,7 @@ import org.w3c.dom.Element
  * Security & correctness invariants:
  * - Never invents missing prices (leaves price = null for inline owner review).
  * - Never guesses dietary types (unknown when missing/ambiguous).
- * - Deduplicates exact rows (category + item_name + variant) while preserving distinct variants.
+ * - Deduplicates exact rows (item_name + variant) while preserving distinct variants.
  * - Guards ZIP decompression against oversized XML bombs in .xlsx files.
  */
 object StructuredMenuImporter {
@@ -372,8 +373,8 @@ object StructuredMenuImporter {
             val dietary = MenuDietaryType.fromRaw(cells.getOrNull(colMap.dietary))
             val description = if (colMap.description >= 0) cells.getOrNull(colMap.description).orEmpty() else ""
 
-            val dedupeKey = listOf(category, rawName, variant)
-                .joinToString("|") { it.lowercase(Locale.ROOT).trim() }
+            val dedupeKey = listOf(rawName, variant)
+                .joinToString("|") { it.dishKey() }
             if (!seenKeys.add(dedupeKey)) {
                 duplicatesSkipped++
                 continue

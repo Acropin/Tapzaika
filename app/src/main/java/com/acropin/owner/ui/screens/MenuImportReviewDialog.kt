@@ -45,6 +45,7 @@ internal fun MenuImportReviewDialog(
     onDismiss: () -> Unit,
     onConfirm: (List<MenuItem>) -> Unit
 ) {
+    val dir = androidx.compose.ui.platform.LocalContext.current.cacheDir
     val scope = rememberCoroutineScope()
     var suggestions by remember(items) { mutableStateOf<Map<Int, LibraryPhoto>>(emptyMap()) }
     var selected by remember(items) { mutableStateOf(emptySet<Int>()) }
@@ -72,7 +73,7 @@ internal fun MenuImportReviewDialog(
                             searchStatus = "Finding library photos…"
                             scope.launch {
                                 try {
-                                    val photos = loadLibraryPhotos().getOrThrow()
+                                    val photos = loadLibraryPhotos(dir).getOrThrow()
                                     suggestions = FoodImageLibrary.suggestPhotos(items, photos)
                                     selected = selected.intersect(suggestions.keys)
                                     searchStatus = if (suggestions.isEmpty()) {

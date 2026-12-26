@@ -346,3 +346,6 @@ Main Course,Butter Chicken,Half,280,non-veg
 Main Course,Butter Chicken,Full,480,non-veg
 Beverages,Masala Chai,Regular,40,veg
 """.trimIndent()
+
+internal fun String.dishImage(): String =
+    trim().takeUnless { it.substringBefore('?').substringBefore('#').endsWith("/pwa-192x192.png") }.orEmpty()
